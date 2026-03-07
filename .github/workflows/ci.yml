@@ -1,0 +1,53 @@
+name: PIC CI
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  simulate:
+    name: Run Testbench Simulation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Run testbench simulation
+        run: bash scripts/run_tb.sh
+
+      - name: Upload simulation results
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-results
+          path: results/
+          if-no-files-found: warn
+
+  synthesize:
+    name: Run Yosys Synthesis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys
+
+      - name: Run Yosys synthesis
+        run: bash scripts/run_yosys.sh
+
+      - name: Upload synthesis results
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthesis-results
+          path: results/
+          if-no-files-found: warn
